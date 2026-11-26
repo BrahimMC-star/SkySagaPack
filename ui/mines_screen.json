@@ -192,7 +192,12 @@
     ],
     "controls": [
       {
-        "glow@casino_ui.pulse_glow": {
+        "glow": {
+          "type": "image",
+          "texture": "textures/sky_ui/white",
+          "color": [ 0.2, 0.85, 0.35 ],
+          "keep_ratio": false,
+          "alpha": 0.28,
           "size": [ 192, 20 ],
           "anchor_from": "top_left",
           "anchor_to": "top_left",
