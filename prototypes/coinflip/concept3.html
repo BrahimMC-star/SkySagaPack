@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept 3 — Compact Arcade avec Historique (Bedrock Coinflip)</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .c3-dialog {
+      width: 640px;
+      max-width: 100%;
+    }
+
+    .c3-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Live History Strip */
+    .c3-history-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      flex-wrap: wrap;
+    }
+
+    .c3-history-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .c3-hist-dot {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid #000;
+      cursor: help;
+    }
+
+    .c3-hist-dot.pile {
+      background: #4F3D13;
+      color: var(--mc-gold);
+      box-shadow: inset 1px 1px 0 #8A6A22;
+    }
+
+    .c3-hist-dot.face {
+      background: #1C3F4D;
+      color: #7EEBFF;
+      box-shadow: inset 1px 1px 0 #367891;
+    }
+
+    /* Split Arcade Layout: List + Quick-Create Dock */
+    .c3-split {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 600px) {
+      .c3-split { grid-template-columns: 1fr; }
+    }
+
+    .c3-list-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .c3-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--sep-color);
+      font-size: 11px;
+    }
+
+    .c3-rows {
+      display: flex;
+      flex-direction: column;
+      max-height: 274px;
+      overflow-y: auto;
+    }
+
+    .c3-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--sep-color);
+      cursor: pointer;
+    }
+
+    .c3-row:last-child { border-bottom: none; }
+    .c3-row:hover { background: #1E1E28; }
+    .c3-row.selected { background: #262634; box-shadow: inset 3px 0 0 var(--mc-gold); }
+
+    .c3-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .c3-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 9px;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .c3-dock.highlight {
+      box-shadow: inset 0 0 0 2px var(--mc-gold);
+    }
+
+    .c3-side-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .c3-side-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px;
+      background: var(--cell-bg);
+      border-top: 2px solid var(--cell-dark);
+      border-left: 2px solid var(--cell-dark);
+      border-right: 2px solid var(--cell-light);
+      border-bottom: 2px solid var(--cell-light);
+      color: var(--mc-gray);
+      font-family: var(--font-mc);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .c3-side-btn svg { width: 18px; height: 18px; }
+
+    .c3-side-btn.active {
+      color: var(--mc-white);
+      box-shadow: inset 0 0 0 2px var(--mc-gold);
+      background: #30303B;
+    }
+
+    /* Arcade Duel Arena with 5-slot Flip Track */
+    .c3-duel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .c3-arena {
+      display: grid;
+      grid-template-columns: 145px 1fr 145px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 10px;
+    }
+
+    @media (max-width: 580px) {
+      .c3-arena { grid-template-columns: 1fr; }
+    }
+
+    .c3-p-box {
+      background: #1C1C24;
+      border: 1px solid #000;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .c3-track-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .c3-track {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      background: #0F0F14;
+      border: 1px solid #000;
+    }
+
+    .c3-track .mc-slot {
+      width: 42px;
+      height: 42px;
+    }
+
+    .c3-track .mc-slot.center-slot {
+      width: 56px;
+      height: 56px;
+    }
+
+    .c3-result-strip {
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #000;
+      background: #181820;
+    }
+
+    .c3-result-strip.win  { border-color: var(--mc-green); background: rgba(47,125,59,0.22); color: var(--mc-green); }
+    .c3-result-strip.lose { border-color: var(--mc-red);   background: rgba(140,43,43,0.22); color: var(--mc-red); }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="standalone-bar">
+      <span>Concept 3 / 3 — <strong class="c-gold">Compact Arcade avec Historique</strong> (rapide &amp; casino)</span>
+      <a href="index.html">← Comparateur des 3 concepts</a>
+    </div>
+
+    <div class="mc-dialog c3-dialog" id="app"></div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      const MC = window.MC_COINFLIP;
+      MC.initTooltip();
+
+      const state = {
+        screen: 'lobby', // 'lobby' | 'duel'
+        balance: 250000,
+        duels: MC.cloneInitialDuels(),
+        history: MC.cloneInitialHistory(),
+        nextId: 300,
+        selectedId: null,
+        createBet: 10000,
+        createSide: 'Pile',
+        dockHighlight: false,
+        refreshing: false,
+        // Duel
+        activeDuel: null,
+        flipping: false,
+        coinFace: 'Pile',
+        trackIndex: 2, // 0..4, 2 = center
+        duelResult: null
+      };
+
+      const app = document.getElementById('app');
+
+      function adjustBet(val) {
+        let b = state.createBet;
+        if (typeof val === 'number') b = val;
+        else if (val === 'half') b = Math.max(1000, Math.floor(b / 2));
+        else if (val === 'double') b = Math.min(state.balance, b * 2);
+        state.createBet = Math.max(1000, Math.min(state.balance, b));
+        render();
+      }
+
+      function createDuel() {
+        if (state.createBet > state.balance || state.createBet < 1000) return;
+        state.balance -= state.createBet;
+        const created = {
+          id: state.nextId++,
+          creator: 'Toi',
+          head: 'you',
+          bet: state.createBet,
+          side: state.createSide,
+          isMine: true
+        };
+        state.duels.unshift(created);
+        state.selectedId = created.id;
+        render();
+      }
+
+      function enterDuel(duel) {
+        if (!duel.isMine && state.balance < duel.bet) return;
+        if (!duel.isMine) state.balance -= duel.bet;
+
+        const oppSide = duel.side === 'Pile' ? 'Face' : 'Pile';
+        state.activeDuel = {
+          isMine: !!duel.isMine,
+          bet: duel.bet,
+          pot: duel.bet * 2,
+          p1: { name: duel.creator, head: duel.head, side: duel.side },
+          p2: duel.isMine
+            ? { name: 'FoxRival', head: 'fox', side: oppSide }
+            : { name: 'Toi', head: 'you', side: oppSide }
+        };
+        state.duels = state.duels.filter(d => d.id !== duel.id);
+        state.selectedId = null;
+        state.flipping = false;
+        state.coinFace = duel.side;
+        state.trackIndex = 2;
+        state.duelResult = null;
+        state.screen = 'duel';
+        render();
+      }
+
+      function launchFlip() {
+        if (state.flipping || state.duelResult || !state.activeDuel) return;
+        state.flipping = true;
+        render();
+
+        const trackSeq = [1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 2, 1, 2, 3, 2];
+        MC.runCoinFlipAnimation({
+          creatorSide: state.activeDuel.p1.side,
+          onTick: (side, step, total) => {
+            state.coinFace = side;
+            state.trackIndex = step === total ? 2 : trackSeq[(step - 1) % trackSeq.length];
+            updateTrackDOM();
+          },
+          onDone: ({ winningSide, creatorWins }) => {
+            state.flipping = false;
+            state.coinFace = winningSide;
+            state.trackIndex = 2;
+            const playerWon = state.activeDuel.isMine ? creatorWins : !creatorWins;
+            if (playerWon) state.balance += state.activeDuel.pot;
+
+            // Record into live server history
+            state.history.unshift({
+              winner: creatorWins ? state.activeDuel.p1.name : state.activeDuel.p2.name,
+              loser:  creatorWins ? state.activeDuel.p2.name : state.activeDuel.p1.name,
+              bet:    state.activeDuel.bet,
+              result: winningSide
+            });
+            if (state.history.length > 10) state.history.pop();
+
+            state.duelResult = {
+              winningSide,
+              creatorWins,
+              playerWon,
+              payout: playerWon ? state.activeDuel.pot : state.activeDuel.bet
+            };
+            render();
+          }
+        });
+      }
+
+      function updateTrackDOM() {
+        for (let i = 0; i < 5; i++) {
+          const el = document.getElementById('c3-track-' + i);
+          if (!el) continue;
+          if (i === state.trackIndex) {
+            el.classList.add('selected');
+            el.innerHTML = MC.coinSVG(state.coinFace);
+          } else {
+            el.classList.remove('selected');
+            el.innerHTML = '';
+          }
+        }
+      }
+
+      function refreshLobby() {
+        if (state.refreshing) return;
+        state.refreshing = true;
+        render();
+        setTimeout(() => {
+          state.duels = MC.randomRefreshedDuels(state.duels, state.nextId);
+          state.nextId += 10;
+          state.selectedId = null;
+          state.refreshing = false;
+          render();
+        }, 380);
+      }
+
+      function renderHistoryStrip() {
+        const total = state.history.length || 1;
+        const pileCount = state.history.filter(h => h.result === 'Pile').length;
+        const pilePct = Math.round((pileCount / total) * 100);
+        const facePct = 100 - pilePct;
+
+        const dots = state.history.map(h => {
+          const tt = `Gagnant : <span class='c-green'>${h.winner}</span>|Pot : <span class='c-gold'>${MC.formatCoins(h.bet * 2)}</span>|Tirage : ${h.result}`;
+          return `<span class="c3-hist-dot ${h.result.toLowerCase()} mc-text"
+            data-tooltip-title="Dernier tirage (${h.result})" data-tooltip-lines="${tt}">${h.result[0]}</span>`;
+        }).join('');
+
+        return `
+          <div class="mc-panel c3-history-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="c-gray" style="font-size:10px;">HISTORIQUE</span>
+              <div class="c3-history-dots">${dots}</div>
+            </div>
+            <div style="font-size:10px;" class="mc-text">
+              <span class="c-gold">P ${pilePct}%</span>
+              <span class="c-gray"> / </span>
+              <span class="c-aqua">F ${facePct}%</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLobby() {
+        const rowsHtml = state.duels.map(d => {
+          const isSel = state.selectedId === d.id;
+          const canAfford = d.isMine || state.balance >= d.bet;
+          return `
+            <div class="c3-row ${isSel ? 'selected' : ''}" data-row-id="${d.id}">
+              <div class="c3-row-left">
+                <div class="mc-slot sm" style="cursor:pointer;">${MC.playerHeadSVG(d.head)}</div>
+                <div style="min-width:0;">
+                  <div class="mc-text" style="font-size:11px;font-weight:700;">
+                    ${d.creator} ${d.isMine ? '<span class="c-green">(Toi)</span>' : ''}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+                    <span class="c-gold mc-text" style="font-size:11px;">${MC.formatCoins(d.bet)}</span>
+                    <span class="side-pill ${d.side.toLowerCase()}">${d.side}</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                ${isSel
+                  ? `<div style="display:flex;gap:4px;">
+                       <button class="mc-btn green compact" data-go-id="${d.id}" ${canAfford ? '' : 'disabled'}>
+                         ${MC.checkSVG()} Go
+                       </button>
+                       <button class="mc-btn red compact" data-no-id="${d.id}">
+                         ${MC.crossSVG()}
+                       </button>
+                     </div>`
+                  : `<button class="mc-btn compact" data-sel-id="${d.id}">${d.isMine ? 'Simuler' : 'Défier'}</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        app.innerHTML = `
+          <div class="mc-dialog-header">
+            <div class="mc-title">
+              Coinflip Arcade
+              <span class="mc-subtitle-tag">cfd_lobby</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="mc-btn gold compact" id="c3-focus-create">${MC.ingotSVG()} Créer un duel</button>
+              <div class="balance-chip mc-text">${MC.ingotSVG()} ${MC.formatCoins(state.balance)}</div>
+            </div>
+          </div>
+
+          <div class="c3-body">
+            ${renderHistoryStrip()}
+
+            <div class="c3-split">
+              <!-- Open Duels List -->
+              <div class="mc-panel c3-list-panel">
+                <div class="c3-panel-head">
+                  <span class="mc-text"><strong>Duels ouverts</strong> <span class="c-gray">(${state.duels.length})</span></span>
+                  <button class="mc-btn compact ${state.refreshing ? 'spinning-once' : ''}" id="c3-refresh">
+                    ${MC.refreshSVG()} Rafraîchir
+                  </button>
+                </div>
+                <div class="c3-rows">
+                  ${rowsHtml || '<div class="c-gray" style="padding:20px;text-align:center;">Aucun duel en attente.</div>'}
+                </div>
+              </div>
+
+              <!-- Quick-Create Dock -->
+              <div class="mc-panel c3-dock ${state.dockHighlight ? 'highlight' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="mc-text c-gold" style="font-size:11px;font-weight:700;">CRÉER UN DUEL</span>
+                  <span class="c-gray" style="font-size:10px;">Pot ${MC.formatShort(state.createBet * 2)}</span>
+                </div>
+
+                <div style="background:#0F0F14;border:1px solid #000;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;">
+                  <span class="c-gray" style="font-size:10px;">MISE</span>
+                  <span class="c-gold mc-text" style="font-size:14px;font-weight:700;">${MC.formatCoins(state.createBet)}</span>
+                </div>
+
+                <div class="quick-bet-grid">
+                  <button class="mc-btn compact" data-bet="1000">1k</button>
+                  <button class="mc-btn compact" data-bet="10000">10k</button>
+                  <button class="mc-btn compact" data-bet="50000">50k</button>
+                  <button class="mc-btn compact" data-bet="100000">100k</button>
+                  <button class="mc-btn compact" data-bet="half">÷2</button>
+                  <button class="mc-btn compact" data-bet="double">×2</button>
+                </div>
+
+                <div class="c3-side-toggle">
+                  <button class="c3-side-btn ${state.createSide === 'Pile' ? 'active' : ''}" data-side="Pile">
+                    ${MC.coinSVG('Pile')} PILE
+                  </button>
+                  <button class="c3-side-btn ${state.createSide === 'Face' ? 'active' : ''}" data-side="Face">
+                    ${MC.coinSVG('Face')} FACE
+                  </button>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:auto;">
+                  <button class="mc-btn green compact" id="c3-create-ok" ${state.createBet > state.balance ? 'disabled' : ''}>
+                    ${MC.checkSVG()} Publier
+                  </button>
+                  <button class="mc-btn red compact" id="c3-create-reset" title="Réinitialiser">
+                    ${MC.crossSVG()}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mc-footer-hint mc-text">
+            Survole l'historique pour voir les derniers gagnants · Mise rapide à droite
+          </div>
+        `;
+
+        app.querySelectorAll('[data-row-id]').forEach(row => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            const id = Number(row.getAttribute('data-row-id'));
+            state.selectedId = state.selectedId === id ? null : id;
+            render();
+          });
+        });
+
+        app.querySelectorAll('[data-sel-id]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedId = Number(btn.getAttribute('data-sel-id'));
+            render();
+          });
+        });
+
+        app.querySelectorAll('[data-go-id]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const duel = state.duels.find(d => d.id === Number(btn.getAttribute('data-go-id')));
+            if (duel) enterDuel(duel);
+          });
+        });
+
+        app.querySelectorAll('[data-no-id]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedId = null;
+            render();
+          });
+        });
+
+        app.querySelectorAll('[data-bet]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = btn.getAttribute('data-bet');
+            adjustBet(v === 'half' || v === 'double' ? v : Number(v));
+          });
+        });
+
+        app.querySelectorAll('[data-side]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.createSide = btn.getAttribute('data-side');
+            render();
+          });
+        });
+
+        document.getElementById('c3-create-ok').addEventListener('click', createDuel);
+        document.getElementById('c3-create-reset').addEventListener('click', () => {
+          state.createBet = Math.min(10000, Math.max(1000, state.balance));
+          state.createSide = 'Pile';
+          render();
+        });
+
+        document.getElementById('c3-focus-create').addEventListener('click', () => {
+          state.dockHighlight = true;
+          render();
+          setTimeout(() => { state.dockHighlight = false; render(); }, 900);
+        });
+
+        document.getElementById('c3-refresh').addEventListener('click', refreshLobby);
+      }
+
+      function renderDuel() {
+        const d = state.activeDuel;
+        const res = state.duelResult;
+
+        const p1Cls = res ? (res.creatorWins ? 'winner-halo' : 'loser-dim') : '';
+        const p2Cls = res ? (!res.creatorWins ? 'winner-halo' : 'loser-dim') : '';
+
+        let trackSlots = '';
+        for (let i = 0; i < 5; i++) {
+          const isCenter = i === 2;
+          const isActive = i === state.trackIndex;
+          trackSlots += `
+            <button class="mc-slot ${isCenter ? 'center-slot' : ''} ${isActive ? 'selected' : 'empty'} ${isActive && state.flipping ? 'coin-spinning' : ''} ${isCenter && res ? 'selected-green' : ''}"
+              id="c3-track-${i}" ${isCenter && !state.flipping && !res ? '' : 'disabled'}>
+              ${isActive ? MC.coinSVG(state.coinFace) : ''}
+            </button>
+          `;
+        }
+
+        app.innerHTML = `
+          <div class="mc-dialog-header">
+            <div class="mc-title">
+              Duel Arcade
+              <span class="mc-subtitle-tag">cfd_duel</span>
+            </div>
+            <div class="balance-chip mc-text">${MC.ingotSVG()} ${MC.formatCoins(state.balance)}</div>
+          </div>
+
+          <div class="c3-body">
+            <div class="mc-panel c3-duel-top mc-text">
+              <span>Mise : <strong class="c-white">${MC.formatCoins(d.bet)}</strong></span>
+              <span class="c-gold">POT TOTAL : <strong>${MC.formatCoins(d.pot)}</strong></span>
+              <span class="c-gray">Chances : <strong class="c-white">50% / 50%</strong></span>
+            </div>
+
+            <div class="mc-panel c3-arena">
+              <div class="c3-p-box ${p1Cls}">
+                <div class="mc-slot lg" style="cursor:default;">${MC.playerHeadSVG(d.p1.head)}</div>
+                <div class="mc-text" style="font-size:11px;font-weight:700;">${d.p1.name}</div>
+                <span class="side-pill ${d.p1.side.toLowerCase()}">${d.p1.side} · 50%</span>
+              </div>
+
+              <div class="c3-track-col">
+                <div class="c-gold mc-text" style="font-size:17px;font-weight:700;">VS</div>
+                <div class="c3-track">${trackSlots}</div>
+                <div class="c-gray mc-text" style="font-size:10px;">
+                  ${res ? `Résultat : ${res.winningSide.toUpperCase()}` : (state.flipping ? 'Alternance Pile ↔ Face...' : 'Clique sur la pièce centrale')}
+                </div>
+              </div>
+
+              <div class="c3-p-box ${p2Cls}">
+                <div class="mc-slot lg" style="cursor:default;">${MC.playerHeadSVG(d.p2.head)}</div>
+                <div class="mc-text" style="font-size:11px;font-weight:700;">${d.p2.name}</div>
+                <span class="side-pill ${d.p2.side.toLowerCase()}">${d.p2.side} · 50%</span>
+              </div>
+            </div>
+
+            <div class="c3-result-strip mc-text ${res ? (res.playerWon ? 'win' : 'lose') : 'c-gray'}">
+              ${res
+                ? `${res.creatorWins ? d.p1.name : d.p2.name} gagne sur <span class="c-gold">${res.winningSide}</span> ! (${res.playerWon ? '+' : '-'}${MC.formatCoins(res.payout)} pièces)`
+                : 'Prêt pour le tirage — le résultat sera ajouté à l\'historique'
+              }
+            </div>
+
+            <div style="display:flex;gap:8px;">
+              ${!res
+                ? `<button class="mc-btn gold" id="c3-flip-btn" style="flex:1;" ${state.flipping ? 'disabled' : ''}>
+                     ${MC.coinSVG(state.coinFace)} ${state.flipping ? 'Tirage en cours...' : 'Lancer la pièce'}
+                   </button>`
+                : `<button class="mc-btn green" id="c3-back-btn" style="flex:1;">
+                     ${MC.checkSVG()} Retour au salon (voir l'historique)
+                   </button>`
+              }
+              <button class="mc-btn red" id="c3-quit-btn" ${state.flipping ? 'disabled' : ''}>
+                ${MC.crossSVG()} Quitter
+              </button>
+            </div>
+          </div>
+        `;
+
+        const centerSlot = document.getElementById('c3-track-2');
+        if (centerSlot && !res) centerSlot.addEventListener('click', launchFlip);
+        const flipBtn = document.getElementById('c3-flip-btn');
+        if (flipBtn) flipBtn.addEventListener('click', launchFlip);
+        const backBtn = document.getElementById('c3-back-btn');
+        if (backBtn) backBtn.addEventListener('click', () => { state.screen = 'lobby'; render(); });
+        document.getElementById('c3-quit-btn').addEventListener('click', () => {
+          if (!state.duelResult && state.activeDuel) state.balance += state.activeDuel.bet;
+          state.screen = 'lobby';
+          render();
+        });
+      }
+
+      function render() {
+        if (state.screen === 'lobby') renderLobby();
+        else renderDuel();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

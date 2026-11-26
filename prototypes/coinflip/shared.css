@@ -1,0 +1,504 @@
+/* ==========================================================================
+   Minecraft Bedrock Native Dialog UI — Shared Stylesheet
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+
+:root {
+  /* Core Bedrock palette */
+  --bg-dialog: #3A3A3D;
+  --bg-dialog-light: #54545A;
+  --bg-dialog-dark: #222226;
+  --border-outer: #111114;
+
+  --bg-panel: #15151A;
+  --border-panel: #000000;
+  --sep-color: #292938;
+
+  /* cell_image_darkgrey */
+  --cell-bg: #26262B;
+  --cell-dark: #141418;
+  --cell-light: #4A4A54;
+  --cell-hover: rgba(255, 255, 255, 0.22);
+
+  /* Bedrock text colors */
+  --mc-gold: #FFD94A;
+  --mc-green: #59DE6B;
+  --mc-red: #FF5555;
+  --mc-gray: #A6A6B8;
+  --mc-white: #FFFFFF;
+  --mc-aqua: #55FFFF;
+
+  /* Buttons */
+  --btn-bg: #4A4A50;
+  --btn-light: #6B6B74;
+  --btn-dark: #2A2A2F;
+  --btn-green-bg: #2F7D3B;
+  --btn-green-light: #59DE6B;
+  --btn-green-dark: #1B4B23;
+  --btn-red-bg: #8C2B2B;
+  --btn-red-light: #FF6B6B;
+  --btn-red-dark: #4E1616;
+  --btn-gold-bg: #8C6B1F;
+  --btn-gold-light: #FFD94A;
+  --btn-gold-dark: #4D390D;
+
+  --font-mc: 'Silkscreen', 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  image-rendering: pixelated;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #1B1B20;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(65, 65, 82, 0.28), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 24px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 24px);
+  color: var(--mc-white);
+  font-family: var(--font-mc);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px 28px;
+  gap: 14px;
+}
+
+/* Minecraft text shadow */
+.mc-text, .mc-title, .mc-btn, .mc-badge, .mc-label {
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.88);
+}
+
+.c-gold  { color: var(--mc-gold); }
+.c-green { color: var(--mc-green); }
+.c-red   { color: var(--mc-red); }
+.c-gray  { color: var(--mc-gray); }
+.c-white { color: var(--mc-white); }
+.c-aqua  { color: var(--mc-aqua); }
+
+/* ==========================================================================
+   dialog_background_opaque (Main Window)
+   ========================================================================== */
+.mc-dialog {
+  background: var(--bg-dialog);
+  border: 2px solid var(--border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--bg-dialog-light),
+    inset -2px -2px 0 var(--bg-dialog-dark),
+    0 14px 36px rgba(0, 0, 0, 0.65);
+  border-radius: 0;
+  position: relative;
+}
+
+.mc-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px 8px;
+  border-bottom: 2px solid var(--bg-dialog-dark);
+  box-shadow: 0 1px 0 var(--bg-dialog-light);
+}
+
+.mc-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--mc-white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mc-subtitle-tag {
+  font-size: 10px;
+  color: var(--mc-gray);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  padding: 2px 6px;
+}
+
+/* ==========================================================================
+   Recessed Panels (#15151A + 1px black border + #292938 separators)
+   ========================================================================== */
+.mc-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  box-shadow: inset 1px 1px 0 #0B0B0E, inset -1px -1px 0 #23232C;
+}
+
+.mc-sep {
+  height: 1px;
+  background: var(--sep-color);
+  border: none;
+  margin: 0;
+}
+
+.mc-vsep {
+  width: 1px;
+  background: var(--sep-color);
+  align-self: stretch;
+}
+
+/* ==========================================================================
+   cell_image_darkgrey (18x18 proportional inventory slots)
+   ========================================================================== */
+.mc-slot {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: var(--cell-bg);
+  border-top: 2px solid var(--cell-dark);
+  border-left: 2px solid var(--cell-dark);
+  border-right: 2px solid var(--cell-light);
+  border-bottom: 2px solid var(--cell-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  flex-shrink: 0;
+  transition: background-color 0.08s ease;
+}
+
+.mc-slot.sm { width: 38px; height: 38px; }
+.mc-slot.lg { width: 64px; height: 64px; }
+.mc-slot.xl { width: 76px; height: 76px; }
+
+.mc-slot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+  transition: background-color 0.06s linear;
+}
+
+.mc-slot:hover:not(:disabled)::after,
+.mc-slot:focus-visible:not(:disabled)::after {
+  background: var(--cell-hover);
+}
+
+.mc-slot:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mc-slot:disabled,
+.mc-slot.empty {
+  cursor: default;
+}
+
+.mc-slot.empty:hover::after {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.mc-slot.selected {
+  box-shadow: inset 0 0 0 2px var(--mc-gold);
+}
+
+.mc-slot.selected-green {
+  box-shadow: inset 0 0 0 2px var(--mc-green);
+}
+
+.mc-slot svg {
+  width: 78%;
+  height: 78%;
+  display: block;
+}
+
+.mc-slot .slot-count {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mc-white);
+  text-shadow: 1px 1px 0 #000, -1px 0 0 #000;
+  pointer-events: none;
+}
+
+.mc-slot .slot-corner-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  font-size: 8px;
+  line-height: 1;
+  padding: 1px 3px;
+  font-weight: 700;
+  border: 1px solid #000;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Bedrock Pixel Buttons
+   ========================================================================== */
+.mc-btn {
+  font-family: var(--font-mc);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mc-white);
+  background: var(--btn-bg);
+  border: 2px solid var(--border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--btn-light),
+    inset -2px -2px 0 var(--btn-dark);
+  padding: 7px 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.1;
+  position: relative;
+}
+
+.mc-btn:hover:not(:disabled) {
+  filter: brightness(1.14);
+}
+
+.mc-btn:active:not(:disabled) {
+  box-shadow:
+    inset 2px 2px 0 var(--btn-dark),
+    inset -2px -2px 0 var(--btn-light);
+  transform: translateY(1px);
+}
+
+.mc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mc-btn.green {
+  background: var(--btn-green-bg);
+  box-shadow: inset 2px 2px 0 var(--btn-green-light), inset -2px -2px 0 var(--btn-green-dark);
+}
+
+.mc-btn.red {
+  background: var(--btn-red-bg);
+  box-shadow: inset 2px 2px 0 var(--btn-red-light), inset -2px -2px 0 var(--btn-red-dark);
+}
+
+.mc-btn.gold {
+  background: var(--btn-gold-bg);
+  box-shadow: inset 2px 2px 0 var(--btn-gold-light), inset -2px -2px 0 var(--btn-gold-dark);
+  color: #FFF8D6;
+}
+
+.mc-btn.compact {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+.mc-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Side pills (Pile / Face) */
+.side-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid #000;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.side-pill.pile {
+  background: #4F3D13;
+  color: var(--mc-gold);
+  box-shadow: inset 1px 1px 0 #8A6A22;
+}
+
+.side-pill.face {
+  background: #1C3F4D;
+  color: #7EEBFF;
+  box-shadow: inset 1px 1px 0 #367891;
+}
+
+/* ==========================================================================
+   Winner Halo Animation (mirrors casino_ui.pulse_glow)
+   ========================================================================== */
+@keyframes winnerPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px var(--mc-green),
+      0 0 12px rgba(89, 222, 107, 0.55),
+      inset 0 0 14px rgba(89, 222, 107, 0.35);
+    border-color: var(--mc-green);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #9CFFAA,
+      0 0 24px rgba(89, 222, 107, 0.92),
+      inset 0 0 24px rgba(89, 222, 107, 0.6);
+    border-color: #9CFFAA;
+  }
+}
+
+.winner-halo {
+  animation: winnerPulse 1.1s ease-in-out infinite !important;
+  position: relative;
+  z-index: 2;
+}
+
+.loser-dim {
+  opacity: 0.45;
+  filter: grayscale(0.45);
+}
+
+/* Coin flip animation */
+@keyframes coinFlipSpin {
+  0%   { transform: scaleX(1) scale(1); }
+  25%  { transform: scaleX(0.15) scale(1.08); }
+  50%  { transform: scaleX(1) scale(1.12); }
+  75%  { transform: scaleX(0.15) scale(1.08); }
+  100% { transform: scaleX(1) scale(1); }
+}
+
+.coin-spinning {
+  animation: coinFlipSpin 0.22s linear infinite;
+}
+
+@keyframes refreshSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spinning-once svg {
+  animation: refreshSpin 0.45s steps(8) 1;
+}
+
+/* ==========================================================================
+   Authentic Minecraft Bedrock Hover Tooltip
+   ========================================================================== */
+#mc-tooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  display: none;
+  background: rgba(16, 0, 16, 0.94);
+  border: 2px solid #2C0B5A;
+  box-shadow:
+    0 0 0 2px #100010,
+    inset 0 0 0 1px #4B198F;
+  padding: 6px 9px;
+  min-width: 150px;
+  max-width: 240px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+#mc-tooltip .tt-title {
+  font-weight: 700;
+  color: var(--mc-gold);
+  margin-bottom: 3px;
+}
+
+#mc-tooltip .tt-line {
+  color: var(--mc-gray);
+}
+
+/* Balance chip */
+.balance-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  box-shadow: inset 1px 1px 0 #0B0B0E;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mc-gold);
+}
+
+.balance-chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Modal overlay inside dialog */
+.mc-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 12, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  padding: 14px;
+}
+
+.mc-modal {
+  background: var(--bg-dialog);
+  border: 2px solid var(--border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--bg-dialog-light),
+    inset -2px -2px 0 var(--bg-dialog-dark),
+    0 12px 28px rgba(0, 0, 0, 0.8);
+  width: 100%;
+  max-width: 410px;
+  padding: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Quick-bet grid */
+.quick-bet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+/* Hint footer bar */
+.mc-footer-hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--mc-gray);
+  padding: 6px 10px 8px;
+}
+
+/* Concept meta strip above dialog (only visible when opened standalone) */
+.standalone-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 680px;
+  font-size: 11px;
+  color: var(--mc-gray);
+}
+
+.standalone-bar a {
+  color: var(--mc-gold);
+  text-decoration: none;
+}
+
+.standalone-bar a:hover {
+  text-decoration: underline;
+}
+
+.in-iframe .standalone-bar {
+  display: none;
+}

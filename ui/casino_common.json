@@ -96,15 +96,17 @@
   //// Animations ////////////////////////////////////////////////////////////////////
 
   // Halo qui respire (boucle)
-  "pulse_in": { "anim_type": "alpha", "easing": "in_out_sine", "duration": 0.8, "from": 0.15, "to": 0.6, "next": "@casino_ui.pulse_out" },
-  "pulse_out": { "anim_type": "alpha", "easing": "in_out_sine", "duration": 0.8, "from": 0.6, "to": 0.15, "next": "@casino_ui.pulse_in" },
+  "pulse_in": { "anim_type": "alpha", "easing": "in_out_sine", "duration": 1.5, "from": 0.1, "to": 0.3, "next": "@casino_ui.pulse_out" },
+  "pulse_out": { "anim_type": "alpha", "easing": "in_out_sine", "duration": 1.5, "from": 0.3, "to": 0.1, "next": "@casino_ui.pulse_in" },
 
   "pulse_glow": {
     "type": "image",
     "texture": "$glow_texture",
-    "$glow_texture|default": "textures/ui/green",
+    "$glow_texture|default": "textures/sky_ui/white",
+    "color": "$glow_color",
+    "$glow_color|default": [ 0.2, 0.85, 0.35 ],
     "keep_ratio": false,
-    "alpha": 0.15,
+    "alpha": 0.1,
     "anims": [ "@casino_ui.pulse_in" ],
     "layer": 3
   }

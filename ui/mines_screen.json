@@ -174,9 +174,9 @@
 
   //// Barre Encaisser (pleine largeur) /////////////////////////////////////////////////////
 
-  "cashout_glow_cell@casino_ui.pulse_glow": {
+  "cashout_glow_cell": {
+    "type": "panel",
     "size": [ 192, 20 ],
-    "keep_ratio": false,
     "layer": 4,
     "bindings": [
       {
@@ -188,6 +188,16 @@
         "binding_type": "view",
         "source_property_name": "(not (#hover_text = ''))",
         "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "glow@casino_ui.pulse_glow": {
+          "size": [ 192, 20 ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "layer": 4
+        }
       }
     ]
   },

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coinflip Bedrock — Comparateur des 3 Concepts UI</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .hub-topbar {
+      background: #2B2B30;
+      border-bottom: 2px solid #111114;
+      box-shadow: inset 0 -2px 0 #1F1F24;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hub-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hub-tab {
+      font-family: var(--font-mc);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 11px;
+      background: #3A3A3D;
+      color: var(--mc-gray);
+      border: 2px solid #111114;
+      box-shadow: inset 2px 2px 0 #52525A, inset -2px -2px 0 #232328;
+      cursor: pointer;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .hub-tab:hover { color: var(--mc-white); }
+
+    .hub-tab.active {
+      background: #15151A;
+      color: var(--mc-gold);
+      box-shadow: inset 0 0 0 2px var(--mc-gold);
+    }
+
+    .hub-info-strip {
+      background: #15151A;
+      border-bottom: 1px solid #000;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .hub-frame-wrap {
+      flex: 1;
+      display: flex;
+      position: relative;
+      min-height: 580px;
+    }
+
+    iframe#preview-frame {
+      width: 100%;
+      min-height: 580px;
+      border: none;
+      flex: 1;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <header class="hub-topbar">
+    <div class="hub-brand">
+      <span class="mc-title c-gold">COINFLIP BEDROCK</span>
+      <span class="mc-subtitle-tag">3 Concepts Interactifs</span>
+    </div>
+
+    <nav class="hub-tabs" role="tablist">
+      <button class="hub-tab active" data-concept="1">1. Classique Grille &amp; Têtes</button>
+      <button class="hub-tab" data-concept="2">2. Cartes Duel Côte à Côte</button>
+      <button class="hub-tab" data-concept="3">3. Compact Arcade + Historique</button>
+    </nav>
+
+    <a id="open-standalone" class="mc-btn compact" href="concept1.html" target="_blank" style="text-decoration:none;">
+      Ouvrir seul ↗
+    </a>
+  </header>
+
+  <div class="hub-info-strip">
+    <span id="concept-desc" class="mc-text c-gray"></span>
+    <span id="concept-jsonui" class="mc-text c-green"></span>
+  </div>
+
+  <main class="hub-frame-wrap">
+    <iframe id="preview-frame" src="concept1.html" title="Prototype Coinflip Bedrock"></iframe>
+  </main>
+
+  <script>
+    (function () {
+      const CONCEPTS = {
+        1: {
+          file: 'concept1.html',
+          desc: 'Grille 9×6 fidèle à un coffre Bedrock : têtes dans slots 0-35, barre de confirmation, arène symétrique 19 / 22 / 25.',
+          jsonui: 'JsonUI : ultra-direct sur container_items 9×6 (proche de coinflip_screen.json actuel)'
+        },
+        2: {
+          file: 'concept2.html',
+          desc: 'Cartes de duel 2 colonnes avec confirmation inline, création scindée et face-à-face avec barre 50% / 50%.',
+          jsonui: 'JsonUI : utilise casino_ui.slot + casino_ui.slot_text pour chaque carte'
+        },
+        3: {
+          file: 'concept3.html',
+          desc: 'Terminal arcade haute densité : bandeau Historique live des tirages, liste rapide et dock de création intégré.',
+          jsonui: 'JsonUI : liste compacte + slots dédiés aux derniers tirages (P/F)'
+        }
+      };
+
+      const frame = document.getElementById('preview-frame');
+      const descEl = document.getElementById('concept-desc');
+      const jsonuiEl = document.getElementById('concept-jsonui');
+      const standaloneLink = document.getElementById('open-standalone');
+      const tabs = document.querySelectorAll('.hub-tab');
+
+      function selectConcept(id) {
+        const c = CONCEPTS[id];
+        if (!c) return;
+        tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-concept') === String(id)));
+        frame.src = c.file;
+        descEl.textContent = c.desc;
+        jsonuiEl.textContent = c.jsonui;
+        standaloneLink.href = c.file;
+      }
+
+      tabs.forEach(t => {
+        t.addEventListener('click', () => selectConcept(t.getAttribute('data-concept')));
+      });
+
+      selectConcept(1);
+    })();
+  </script>
+</body>
+</html>
