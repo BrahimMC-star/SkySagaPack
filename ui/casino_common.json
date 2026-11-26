@@ -37,6 +37,10 @@
     "text_alignment": "right"
   },
 
+  "slot_text_cell_center@casino_ui.slot_text_cell": {
+    "text_alignment": "center"
+  },
+
   "slot_text": {
     "type": "panel",
     "$cell_template|default": "casino_ui.slot_text_cell",

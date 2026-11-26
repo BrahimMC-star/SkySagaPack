@@ -192,31 +192,12 @@
   },
 
   "cashout_slot_cell@common.container_item": {
+    "size": [ 194, 22 ],
     "$item_collection_name": "container_items",
     "$background_images": "common.empty_panel",
     "$item_renderer": "common.empty_panel",
     "$item_renderer_size": [ 0, 0 ],
     "$stack_count_required": false
-  },
-
-  "cashout_click_slice": {
-    "type": "panel",
-    "clips_children": true,
-    "layer": 8,
-    "controls": [
-      {
-        "grid": {
-          "type": "grid",
-          "size": [ 162, 108 ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "offset": "$slice_offset",
-          "grid_dimensions": [ 9, 6 ],
-          "collection_name": "container_items",
-          "grid_item_template": "mines_ui.cashout_slot_cell"
-        }
-      }
-    ]
   },
 
   "cashout_bar": {
@@ -265,36 +246,35 @@
       {
         "cashout_text@casino_ui.slot_text": {
           "$grid_offset": [ -84, -10 ],
-          "anchor_from": "left_middle",
-          "anchor_to": "left_middle",
-          "offset": [ 26, 0 ],
+          "$cell_template": "casino_ui.slot_text_cell_center",
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [ 0, 2 ],
           "layer": 6
         }
       },
       {
-        "click_left@mines_ui.cashout_click_slice": {
-          "size": [ 18, 18 ],
-          "anchor_from": "left_middle",
-          "anchor_to": "left_middle",
-          "offset": [ 1, 0 ],
-          "$slice_offset": [ 0, -90 ]
-        }
-      },
-      {
-        "click_center@mines_ui.cashout_click_slice": {
-          "size": [ 162, 18 ],
+        "cashout_click": {
+          "type": "panel",
+          "size": [ 194, 22 ],
           "anchor_from": "center",
           "anchor_to": "center",
-          "$slice_offset": [ 0, -90 ]
-        }
-      },
-      {
-        "click_right@mines_ui.cashout_click_slice": {
-          "size": [ 18, 18 ],
-          "anchor_from": "right_middle",
-          "anchor_to": "right_middle",
-          "offset": [ -1, 0 ],
-          "$slice_offset": [ -144, -90 ]
+          "clips_children": true,
+          "layer": 8,
+          "controls": [
+            {
+              "grid": {
+                "type": "grid",
+                "size": [ 1746, 132 ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [ -776, -110 ],
+                "grid_dimensions": [ 9, 6 ],
+                "collection_name": "container_items",
+                "grid_item_template": "mines_ui.cashout_slot_cell"
+              }
+            }
+          ]
         }
       }
     ]
