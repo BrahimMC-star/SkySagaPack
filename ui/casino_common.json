@@ -103,6 +103,7 @@
     "type": "image",
     "texture": "$glow_texture",
     "$glow_texture|default": "textures/ui/green",
+    "keep_ratio": false,
     "alpha": 0.15,
     "anims": [ "@casino_ui.pulse_in" ],
     "layer": 3

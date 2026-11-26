@@ -176,6 +176,7 @@
 
   "cashout_glow_cell@casino_ui.pulse_glow": {
     "size": [ 192, 20 ],
+    "keep_ratio": false,
     "layer": 4,
     "bindings": [
       {
