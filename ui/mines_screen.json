@@ -1,9 +1,11 @@
 {
   "namespace": "mines_ui",
 
+  //// Briques partagees (utilisees aussi par casino_common, blackjack_ui, coinflip_ui) ////
+
   "mines_cell_bg": {
     "type": "image",
-    "texture": "textures/ui/button_borderless_dark",
+    "texture": "textures/ui/cell_image_darkgrey",
     "size": [ 18, 18 ],
     "layer": 1
   },
@@ -24,54 +26,6 @@
     "layer": 4
   },
 
-  //// Legende du bas : glyph (icone) + mot en texte normal ///////////////////////
-
-  "legend_glyph": {
-    "type": "label",
-    "text": "$glyph",
-    "color": [ 1.0, 1.0, 1.0 ],
-    "font_scale_factor": 0.6,
-    "layer": 4
-  },
-
-  "legend_word": {
-    "type": "label",
-    "text": "$word",
-    "color": "$word_color",
-    "shadow": true,
-    "font_scale_factor": 0.8,
-    "layer": 4
-  },
-
-  "legend_entry": {
-    "type": "stack_panel",
-    "orientation": "horizontal",
-    "size": [ "100%c", 12 ],
-    "layer": 4,
-    "controls": [
-      { "icon@mines_ui.legend_glyph": {} },
-      { "gap": { "type": "panel", "size": [ 2, 1 ] } },
-      { "word@mines_ui.legend_word": {} },
-      { "space": { "type": "panel", "size": [ 6, 1 ] } }
-    ]
-  },
-
-  "mines_legend": {
-    "type": "stack_panel",
-    "orientation": "horizontal",
-    "size": [ "100%c", 12 ],
-    "anchor_from": "bottom_middle",
-    "anchor_to": "bottom_middle",
-    "offset": [ 0, -5 ],
-    "layer": 4,
-    "controls": [
-      { "cold@mines_ui.legend_entry": { "$glyph": "", "$word": "Froid", "$word_color": [ 0.35, 0.55, 1.0 ] } },
-      { "warm@mines_ui.legend_entry": { "$glyph": "", "$word": "Tiede", "$word_color": [ 0.35, 0.87, 0.42 ] } },
-      { "hot@mines_ui.legend_entry": { "$glyph": "", "$word": "Chaud", "$word_color": [ 1.0, 0.85, 0.29 ] } },
-      { "burning@mines_ui.legend_entry": { "$glyph": "", "$word": "Brulant", "$word_color": [ 1.0, 0.54, 0.16 ] } }
-    ]
-  },
-
   "setup_hint": {
     "type": "label",
     "text": "Choisis ta mise et le nombre de mines",
@@ -84,8 +38,6 @@
     "layer": 4
   },
 
-  //// Titres ///////////////////////////////////////////////////////////////////////
-
   "screen_title": {
     "type": "label",
     "text": "$screen_title_text",
@@ -95,17 +47,6 @@
     "offset": [ 0, 6 ],
     "shadow": true,
     "layer": 4
-  },
-
-  "bar": {
-    "type": "image",
-    "texture": "$bar_texture",
-    "alpha": "$bar_alpha",
-    "size": [ 54, 18 ],
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "offset": "$bar_offset",
-    "layer": 3
   },
 
   "frame_bg": {
@@ -121,36 +62,295 @@
     ]
   },
 
-  //// Ecran de jeu (titre "mines_ui") ///////////////////////////////////////////////
+  //// Style Dialog Bedrock /////////////////////////////////////////////////////////////////
+
+  "dialog_bg": {
+    "type": "image",
+    "texture": "textures/ui/dialog_background_opaque",
+    "size": [ "100%", "100%" ],
+    "layer": 1
+  },
+
+  "recessed_box": {
+    "type": "panel",
+    "controls": [
+      {
+        "border": {
+          "type": "image",
+          "texture": "textures/sky_ui/white",
+          "keep_ratio": false,
+          "color": [ 0.0, 0.0, 0.0 ],
+          "size": [ "100%", "100%" ],
+          "layer": 2
+        }
+      },
+      {
+        "fill": {
+          "type": "image",
+          "texture": "textures/sky_ui/white",
+          "keep_ratio": false,
+          "color": [ 0.082, 0.082, 0.102 ],
+          "size": [ "100% - 2px", "100% - 2px" ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 3
+        }
+      }
+    ]
+  },
+
+  "stat_divider": {
+    "type": "image",
+    "texture": "textures/sky_ui/white",
+    "keep_ratio": false,
+    "color": [ 0.16, 0.16, 0.22 ],
+    "size": [ 86, 1 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 4
+  },
+
+  "stat_label": {
+    "type": "label",
+    "text": "$stat_title",
+    "color": "$stat_color",
+    "$stat_color|default": [ 0.65, 0.65, 0.72 ],
+    "shadow": true,
+    "font_scale_factor": 0.55,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 5
+  },
+
+  //// Panneau gauche : stats en direct /////////////////////////////////////////////////////
+
+  "stats_panel": {
+    "type": "panel",
+    "size": [ 96, 90 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [ 8, 24 ],
+    "controls": [
+      { "bg@mines_ui.recessed_box": {} },
+
+      { "bet_lbl@mines_ui.stat_label": { "$stat_title": "MISE", "offset": [ 5, 2 ] } },
+      { "bet_val@casino_ui.slot_text": { "$grid_offset": [ -84, 0 ], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [ 5, 10 ] } },
+
+      { "div_1@mines_ui.stat_divider": { "offset": [ 5, 22 ] } },
+
+      { "mult_lbl@mines_ui.stat_label": { "$stat_title": "MULTIPLICATEUR", "$stat_color": [ 1.0, 0.85, 0.29 ], "offset": [ 5, 25 ] } },
+      { "mult_val@casino_ui.slot_text": { "$grid_offset": [ -168, 0 ], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [ 5, 33 ] } },
+
+      { "div_2@mines_ui.stat_divider": { "offset": [ 5, 45 ] } },
+
+      { "gain_lbl@mines_ui.stat_label": { "$stat_title": "GAIN ACTUEL", "$stat_color": [ 0.35, 0.87, 0.42 ], "offset": [ 5, 48 ] } },
+      { "gain_val@casino_ui.slot_text": { "$grid_offset": [ -252, 0 ], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [ 5, 56 ] } },
+
+      { "div_3@mines_ui.stat_divider": { "offset": [ 5, 68 ] } },
+
+      { "cells_lbl@mines_ui.stat_label": { "$stat_title": "CASES", "offset": [ 5, 71 ] } },
+      { "cells_val@casino_ui.slot_text": { "$grid_offset": [ 0, -10 ], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [ 5, 79 ] } }
+    ]
+  },
+
+  //// Plateau 5x5 (cols 4-8, lignes 0-4) ///////////////////////////////////////////////////
+
+  "board_panel": {
+    "type": "panel",
+    "size": [ 90, 90 ],
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [ -8, 24 ],
+    "clips_children": true,
+    "layer": 4,
+    "controls": [
+      {
+        "grid@mines_ui.mines_grid": {
+          "offset": [ -72, 0 ]
+        }
+      }
+    ]
+  },
+
+  //// Barre Encaisser (pleine largeur) /////////////////////////////////////////////////////
+
+  "cashout_glow_cell@casino_ui.pulse_glow": {
+    "size": [ 192, 20 ],
+    "layer": 4,
+    "bindings": [
+      {
+        "binding_name": "#hover_text",
+        "binding_type": "collection",
+        "binding_collection_name": "container_items"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  "cashout_slot_cell@common.container_item": {
+    "$item_collection_name": "container_items",
+    "$background_images": "common.empty_panel",
+    "$item_renderer": "common.empty_panel",
+    "$item_renderer_size": [ 0, 0 ],
+    "$stack_count_required": false
+  },
+
+  "cashout_click_slice": {
+    "type": "panel",
+    "clips_children": true,
+    "layer": 8,
+    "controls": [
+      {
+        "grid": {
+          "type": "grid",
+          "size": [ 162, 108 ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": "$slice_offset",
+          "grid_dimensions": [ 9, 6 ],
+          "collection_name": "container_items",
+          "grid_item_template": "mines_ui.cashout_slot_cell"
+        }
+      }
+    ]
+  },
+
+  "cashout_bar": {
+    "type": "panel",
+    "size": [ 194, 22 ],
+    "anchor_from": "bottom_middle",
+    "anchor_to": "bottom_middle",
+    "offset": [ 0, -8 ],
+    "controls": [
+      { "bg@mines_ui.recessed_box": {} },
+      {
+        "glow_clip": {
+          "type": "panel",
+          "size": [ 192, 20 ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "clips_children": true,
+          "layer": 4,
+          "controls": [
+            {
+              "grid": {
+                "type": "grid",
+                "size": [ 1728, 120 ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [ -384, -20 ],
+                "grid_dimensions": [ 9, 6 ],
+                "collection_name": "container_items",
+                "grid_item_template": "mines_ui.cashout_glow_cell"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "confirm_icon": {
+          "type": "image",
+          "texture": "textures/items/confirm",
+          "size": [ 14, 14 ],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [ 8, 0 ],
+          "layer": 6
+        }
+      },
+      {
+        "cashout_text@casino_ui.slot_text": {
+          "$grid_offset": [ -84, -10 ],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [ 26, 0 ],
+          "layer": 6
+        }
+      },
+      {
+        "click_left@mines_ui.cashout_click_slice": {
+          "size": [ 18, 18 ],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [ 1, 0 ],
+          "$slice_offset": [ 0, -90 ]
+        }
+      },
+      {
+        "click_center@mines_ui.cashout_click_slice": {
+          "size": [ 162, 18 ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "$slice_offset": [ 0, -90 ]
+        }
+      },
+      {
+        "click_right@mines_ui.cashout_click_slice": {
+          "size": [ 18, 18 ],
+          "anchor_from": "right_middle",
+          "anchor_to": "right_middle",
+          "offset": [ -1, 0 ],
+          "$slice_offset": [ -144, -90 ]
+        }
+      }
+    ]
+  },
+
+  //// Ecran de jeu (titre "mines_ui") /////////////////////////////////////////////////////
 
   "mines_root": {
     "type": "panel",
     "size": [ 210, 152 ],
     "layer": 1,
     "controls": [
-      { "bg@mines_ui.frame_bg": {} },
-      { "cashout_bar@mines_ui.bar": { "$bar_texture": "textures/ui/green", "$bar_alpha": 0.4, "$bar_offset": [ 78, 109 ] } },
-      { "title@mines_ui.screen_title": { "$screen_title_text": "Mines" } },
-      { "grid@mines_ui.mines_grid": { "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [ 0, 19 ] } },
-      { "legend@mines_ui.mines_legend": {} }
+      { "bg@mines_ui.dialog_bg": {} },
+      {
+        "title": {
+          "type": "label",
+          "text": "Mines",
+          "color": [ 1.0, 0.85, 0.29 ],
+          "shadow": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [ 9, 7 ],
+          "layer": 4
+        }
+      },
+      {
+        "mines_count@casino_ui.slot_text": {
+          "$grid_offset": [ 0, 0 ],
+          "$cell_template": "casino_ui.slot_text_cell_right",
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [ -9, 9 ],
+          "layer": 6
+        }
+      },
+      { "stats@mines_ui.stats_panel": {} },
+      { "board@mines_ui.board_panel": {} },
+      { "cashout@mines_ui.cashout_bar": {} }
     ]
   },
 
-  //// Ecran de mise (titre "mines_setup") //////////////////////////////////////////
+  //// Ecran de mise (titre "mines_setup") //////////////////////////////////////////////////
 
   "setup_root": {
     "type": "panel",
     "size": [ 210, 152 ],
     "layer": 1,
     "controls": [
-      { "bg@mines_ui.frame_bg": {} },
+      { "bg@mines_ui.dialog_bg": {} },
       { "title@mines_ui.screen_title": { "$screen_title_text": "Nouvelle partie" } },
       { "grid@mines_ui.mines_grid": { "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [ 0, 19 ] } },
       { "hint@mines_ui.setup_hint": {} }
     ]
   },
 
-  //// Panneaux d'ecran (sans inventaire du joueur) ///////////////////////////////////
+  //// Panneaux d'ecran (sans inventaire du joueur) /////////////////////////////////////////
 
   "mines_panel": {
     "type": "panel",
